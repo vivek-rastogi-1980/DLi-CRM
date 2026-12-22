@@ -97,8 +97,8 @@ class AuthTest extends TestCase
         Notification::fake();
         User::factory()->inactive()->create(['email' => 'old@example.com']);
 
-        $this->post('/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHas('success')->assertSessionHasNoErrors();
-        $this->post('/forgot-password', ['email' => 'old@example.com'])->assertSessionHas('success')->assertSessionHasNoErrors();
+        $this->post('/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHas('success')->assertSessionHasNoErrors()->assertRedirect();
+        $this->post('/forgot-password', ['email' => 'old@example.com'])->assertSessionHas('success')->assertSessionHasNoErrors()->assertRedirect();
 
         Notification::assertNothingSent();
     }
@@ -113,7 +113,7 @@ class AuthTest extends TestCase
 
         $this->put('/password', [
             'current_password' => 'password', 'password' => 'a-brand-new-one', 'password_confirmation' => 'a-brand-new-one',
-        ])->assertSessionHasNoErrors();
+        ])->assertSessionHasNoErrors()->assertRedirect();
 
         $this->assertTrue(Hash::check('a-brand-new-one', $user->fresh()->password));
         $this->get('/dashboard')->assertOk();

@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DealController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
@@ -32,6 +33,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('clients', ClientController::class);
     Route::post('clients/{client}/activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::resource('activities', ActivityController::class)->only(['edit', 'update', 'destroy']);
+
+    Route::get('pipeline', [DealController::class, 'board'])->name('deals.board');
+    Route::get('clients/{client}/deals/create', [DealController::class, 'create'])->name('deals.create');
+    Route::post('clients/{client}/deals', [DealController::class, 'store'])->name('deals.store');
+    Route::post('deals/{deal}/move', [DealController::class, 'move'])->name('deals.move');
+    Route::post('deals/{deal}/restore', [DealController::class, 'restore'])->whereNumber('deal')->name('deals.restore');
+    Route::resource('deals', DealController::class)->only(['show', 'edit', 'update', 'destroy']);
 
     Route::controller(ImportController::class)->prefix('imports')->name('imports.')->group(function () {
         Route::get('/', 'index')->name('index');

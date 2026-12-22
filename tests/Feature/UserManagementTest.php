@@ -44,7 +44,7 @@ class UserManagementTest extends TestCase
 
         $this->get("/users/{$ravi->id}/edit")->assertOk()->assertSee('Ravi');
         $this->put("/users/{$ravi->id}", ['name' => 'Ravi K', 'email' => 'ravi@example.com', 'role' => 'admin', 'password' => ''])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()->assertRedirect();
 
         $ravi->refresh();
         $this->assertSame('Ravi K', $ravi->name);

@@ -32,9 +32,9 @@ class Format
     }
 
     /** The local calendar date of a moment stored in UTC. */
-    public static function localDate(?CarbonInterface $moment): string
+    public static function localDate(?CarbonInterface $moment, ?string $format = null): string
     {
-        return $moment ? self::date(self::local($moment)) : '';
+        return $moment ? self::local($moment)->format($format ?? config('crm.date_format')) : '';
     }
 
     public static function dateTime(?CarbonInterface $moment): string

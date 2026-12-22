@@ -640,7 +640,7 @@ class ImportTest extends TestCase
         if ($import->fresh()->status === ImportStatus::Uploaded) {
             $this->match($import, sheet: $sheet)->assertSessionHasNoErrors()->assertRedirect("/imports/{$import->id}/preview");
         }
-        $this->post("/imports/{$import->id}/start", $options + ['duplicates' => 'skip', 'assign' => 'one', 'owner_id' => auth()->id()])->assertSessionHasNoErrors();
+        $this->post("/imports/{$import->id}/start", $options + ['duplicates' => 'skip', 'assign' => 'one', 'owner_id' => auth()->id()])->assertSessionHasNoErrors()->assertRedirect();
         while (! $this->postJson("/imports/{$import->id}/batch")->assertOk()->json('done')) {
             // Keep going until every row is handled.
         }

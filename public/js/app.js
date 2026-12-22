@@ -104,8 +104,10 @@ window.CRM = (() => {
                 enableTime: withTime,
                 defaultHour: 10,
                 maxDate: input.dataset.max || null,
+                // A phone's own picker follows the phone's language, so it could show MM/DD/YYYY.
+                disableMobile: true,
             });
-            const shown = picker.altInput || picker.mobileInput;
+            const shown = picker.altInput;
             if (label && shown) {
                 shown.id = `${input.id}-shown`;
                 label.htmlFor = shown.id;

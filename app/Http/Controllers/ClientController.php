@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ClientRequest;
 use App\Models\Client;
+use App\Models\Deal;
 use App\Models\User;
 use App\Services\ClientFilter;
 use App\Services\ClientReassigner;
@@ -71,6 +72,7 @@ class ClientController extends Controller
         return view('clients.show', [
             'client' => $client->load('owner', 'import'),
             'deals' => $client->deals()->with('owner')->latest('id')->get(),
+            'deletedDeals' => Gate::allows('restore', Deal::class) ? $client->deals()->onlyTrashed()->latest('deleted_at')->get() : collect(),
             'activities' => $client->activities()->with('user', 'deal')
                 ->latest('activity_at')->latest('id')->paginate(20),
         ]);

@@ -40,6 +40,7 @@
             <section class="panel" aria-label="Deals">
                 <div class="panel-head">
                     <h2>Deals</h2>
+                    <a href="{{ route('deals.create', $client) }}">Add deal</a>
                 </div>
                 @include('clients.deals')
             </section>

@@ -43,7 +43,7 @@
                     <tbody>
                         @foreach ($imports as $import)
                             <tr>
-                                <td class="text-break"><a href="{{ route('imports.show', $import) }}">{{ $import->original_filename }}</a></td>
+                                <td class="file-cell"><a href="{{ route('imports.show', $import) }}">{{ $import->original_filename }}</a></td>
                                 <td class="text-nowrap num">{{ Format::dateTime($import->created_at) }}</td>
                                 @if (auth()->user()->isAdmin())<td>{{ $import->user->name }}</td>@endif
                                 <td><span @class(['tag', 'tag-good' => $import->status === ImportStatus::Completed, 'tag-warn' => $import->status === ImportStatus::Importing])>{{ in_array($import->status, [ImportStatus::Uploaded, ImportStatus::Checked]) ? 'Not started' : $import->status->label() }}</span></td>

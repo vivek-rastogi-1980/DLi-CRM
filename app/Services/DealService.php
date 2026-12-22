@@ -8,6 +8,7 @@ use App\Models\Deal;
 use App\Models\User;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /** Creates deals and moves them on the pipeline board. Input is validated by the controllers. */
@@ -31,6 +32,31 @@ class DealService
 
             return $deal;
         });
+    }
+
+    /** @param array<string, mixed> $data */
+    public function update(Deal $deal, array $data): void
+    {
+        $deal->fill(Arr::except($data, ['closed_on', 'lost_reason']));
+
+        if (! $deal->stage->isOpen()) {
+            $deal->lost_reason = $data['lost_reason'] ?? null;
+            if ($data['closed_on'] !== Format::localDate($deal->closed_at, 'Y-m-d')) {
+                $deal->closed_at = $this->closingTime($data['closed_on']);
+            }
+        }
+
+        $deal->save();
+    }
+
+    /** Brings back a deleted deal. An open deal goes to whoever owns the client now. */
+    public function restore(Deal $deal): void
+    {
+        if ($deal->stage->isOpen()) {
+            $deal->owner_id = $deal->client->owner_id;
+        }
+
+        $deal->restore();
     }
 
     /**
@@ -66,15 +92,20 @@ class DealService
 
     private function close(Deal $deal, ?string $closedOn, mixed $value = null, ?string $lostReason = null): void
     {
-        $today = Format::now();
-        $isToday = $closedOn === null || $closedOn === $today->toDateString();
-
-        // Noon keeps a past date on the same day in every time zone calculation.
-        $deal->closed_at = $isToday ? $today->utc() : Format::parseLocal($closedOn.' 12:00');
+        $deal->closed_at = $this->closingTime($closedOn);
         $deal->value = $value ?? $deal->value;
         $deal->lost_reason = $lostReason;
         $deal->next_action = null;
         $deal->next_action_at = null;
+    }
+
+    private function closingTime(?string $date): CarbonImmutable
+    {
+        $now = Format::now();
+
+        return $date === null || $date === $now->toDateString()
+            ? $now->utc()
+            : Format::parseLocal($date.' 12:00');
     }
 
     /** @param array<string, mixed> $data */

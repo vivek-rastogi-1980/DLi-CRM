@@ -240,7 +240,7 @@ class ClientTest extends TestCase
         $this->post($url, ['type' => 'Fax'])->assertSessionHasErrors('type');
         $this->post($url, ['type' => 'Call', 'activity_at' => now()->addWeek()->format('Y-m-d H:i')])->assertSessionHasErrors('activity_at');
         $this->post($url, ['type' => 'Call', 'deal_id' => $foreignDeal->id])->assertSessionHasErrors('deal_id');
-        $this->post($url, ['type' => 'Call', 'outcome' => 'Wants a quote', 'activity_at' => '2026-01-05 10:00', 'deal_id' => $deal->id])->assertSessionHasNoErrors();
+        $this->post($url, ['type' => 'Call', 'outcome' => 'Wants a quote', 'activity_at' => '2026-01-05 10:00', 'deal_id' => $deal->id])->assertSessionHasNoErrors()->assertRedirect();
 
         $activity = Activity::sole();
         $this->assertSame('2026-01-05 04:30:00', $activity->activity_at->toDateTimeString());
@@ -248,7 +248,7 @@ class ClientTest extends TestCase
         $this->get("/clients/{$client->id}")->assertSee('Wants a quote')->assertSee('05/01/2026, 10:00 AM');
 
         $this->get("/activities/{$activity->id}/edit")->assertOk();
-        $this->put("/activities/{$activity->id}", ['type' => 'Meeting', 'outcome' => 'Met', 'activity_at' => '2026-01-05 10:00'])->assertSessionHasNoErrors();
+        $this->put("/activities/{$activity->id}", ['type' => 'Meeting', 'outcome' => 'Met', 'activity_at' => '2026-01-05 10:00'])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('Met', $activity->fresh()->outcome);
     }
 
@@ -267,7 +267,7 @@ class ClientTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        foreach (['/dashboard', '/clients', '/clients/create', '/users', '/password'] as $page) {
+        foreach (['/dashboard', '/pipeline', '/imports', '/clients', '/clients/create', '/users', '/password'] as $page) {
             $this->get($page)->assertOk()->assertSee('Add client');
         }
     }
