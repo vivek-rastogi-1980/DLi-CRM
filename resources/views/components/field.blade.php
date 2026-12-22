@@ -1,15 +1,17 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'required' => false, 'hint' => null, 'id' => null, 'options' => null, 'rows' => null])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'required' => false, 'hint' => null, 'id' => null, 'options' => null, 'rows' => null, 'star' => null, 'fresh' => false])
 @php
     $id ??= 'field-'.$name;
-    $current = $type === 'password' ? null : old($name, $value);
+    // A fresh field ignores what was typed in another form on the same page.
+    $current = $type === 'password' ? null : ($fresh ? $value : old($name, $value));
+    $error = $fresh ? '' : $errors->first($name);
     $attributes = $attributes->merge([
         'id' => $id,
         'name' => $name,
         'aria-describedby' => $id.'-help',
-    ])->class([$options !== null ? 'form-select' : 'form-control', 'is-invalid' => $errors->has($name)]);
+    ])->class([$options !== null ? 'form-select' : 'form-control', 'is-invalid' => $error !== '']);
 @endphp
 <div class="mb-3">
-    <label for="{{ $id }}" @class(['form-label', 'required' => $required])>{{ $label }}</label>
+    <label for="{{ $id }}" @class(['form-label', 'required' => $star ?? $required])>{{ $label }}</label>
     @if ($options !== null)
         <select {{ $attributes }} @required($required)>
             {{ $slot }}
@@ -23,7 +25,7 @@
         <input {{ $attributes }} type="{{ $type }}" value="{{ $current }}" @required($required)>
     @endif
     <div id="{{ $id }}-help">
-        <div class="text-danger small" data-error-for="{{ $name }}">{{ $errors->first($name) }}</div>
+        <div class="text-danger small" data-error-for="{{ $name }}">{{ $error }}</div>
         @if ($hint)
             <div class="form-text">{{ $hint }}</div>
         @endif

@@ -104,7 +104,6 @@ window.CRM = (() => {
                 enableTime: withTime,
                 defaultHour: 10,
                 maxDate: input.dataset.max || null,
-                static: Boolean(input.closest('.modal')),
             });
             const shown = picker.altInput || picker.mobileInput;
             if (label && shown) {
@@ -114,8 +113,70 @@ window.CRM = (() => {
         });
     }
 
+    /** Saves a client form without leaving the page, so errors and warnings keep what was typed. */
+    function clientForm(form) {
+        const warning = form.querySelector('[data-duplicate]');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const body = new FormData(form);
+            if (event.submitter?.name) body.set(event.submitter.name, event.submitter.value);
+            warning.hidden = true;
+            clearErrors(form);
+            busy(form, true);
+
+            try {
+                const answer = await request(form.action, 'POST', body);
+                window.location.assign(answer.redirect);
+                return; // Stay busy until the next page opens.
+            } catch (error) {
+                if (error.status === 422) showErrors(form, error.data.errors);
+                else if (error.status === 409) showDuplicate(warning, error.data.duplicate);
+                else toast(error.message, 'error');
+            }
+            busy(form, false);
+        });
+    }
+
+    function showDuplicate(warning, duplicate) {
+        warning.querySelector('[data-duplicate-message]').textContent = duplicate.message;
+        warning.querySelector('[data-duplicate-list]').replaceChildren(...duplicate.clients.map((client) => {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = client.url;
+            link.textContent = `Open ${client.name}`;
+            item.append(link);
+            return item;
+        }));
+        warning.querySelector('[data-save-anyway]').hidden = !duplicate.can_save;
+        warning.hidden = false;
+        warning.scrollIntoView({ block: 'nearest' });
+    }
+
+    // Escape closes an open calendar first, and only then the dialog around it.
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const open = [...document.querySelectorAll('.flatpickr-input')].find((input) => input._flatpickr?.isOpen);
+        if (open) {
+            event.stopPropagation();
+            open._flatpickr.close();
+        }
+    }, true);
+
     document.addEventListener('DOMContentLoaded', () => {
         datePickers();
+        document.querySelectorAll('[data-client-form]').forEach(clientForm);
+        document.getElementById('add-client')?.addEventListener('shown.bs.modal', (event) => {
+            event.target.querySelector('[name="name"]').focus();
+        });
+
+        // An error message goes away as soon as the field is changed.
+        document.addEventListener('input', (event) => {
+            const slot = event.target.closest('.mb-3')?.querySelector('[data-error-for]');
+            if (!event.target.classList.contains('is-invalid') || !slot) return;
+            event.target.classList.remove('is-invalid');
+            slot.textContent = '';
+        });
 
         // Forms marked data-confirm ask before they are sent.
         document.addEventListener('submit', async (event) => {

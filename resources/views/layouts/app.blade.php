@@ -5,7 +5,7 @@
     $links = [
         ['dashboard', 'Dashboard', 'speedometer2', 'dashboard', false],
         ['deals.board', 'Pipeline', 'kanban', 'deals.*', false],
-        ['clients.index', 'Clients', 'person-lines-fill', 'clients.*', false],
+        ['clients.index', 'Clients', 'person-lines-fill', ['clients.*', 'activities.*'], false],
         ['follow-ups', 'Follow-ups', 'alarm', 'follow-ups', false],
         ['imports.index', 'Import', 'file-earmark-arrow-up', 'imports.*', false],
         ['users.index', 'Users', 'people', 'users.*', true],
