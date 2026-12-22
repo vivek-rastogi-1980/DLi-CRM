@@ -3,6 +3,7 @@
     $id ??= 'field-'.$name;
     // A fresh field ignores what was typed in another form on the same page.
     $current = $type === 'password' ? null : ($fresh ? $value : old($name, $value));
+    $current = is_array($current) ? null : $current;
     $error = $fresh ? '' : $errors->first($name);
     $attributes = $attributes->merge([
         'id' => $id,

@@ -24,12 +24,11 @@ class PasswordResetController extends Controller
     {
         $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
 
-        Password::sendResetLink([
-            'email' => mb_strtolower($request->string('email')),
-            'is_active' => true,
-        ]);
+        // Sent after the page is returned, with the same answer every time. Neither the wording
+        // nor the waiting time shows whether an email has an account.
+        $email = mb_strtolower($request->string('email'));
+        defer(fn () => Password::sendResetLink(['email' => $email, 'is_active' => true]));
 
-        // The same answer every time, so nobody can find out which emails have accounts.
         return back()->with('success', 'If that email belongs to an active account, a reset link is on its way.');
     }
 

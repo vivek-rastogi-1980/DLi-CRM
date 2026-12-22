@@ -84,7 +84,7 @@
                     <div class="assign-choice" data-assign="split">
                         @foreach ($owners as $owner)
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="owner_ids[]" value="{{ $owner->id }}" id="split-{{ $owner->id }}" @checked(in_array($owner->id, old('owner_ids', [])))>
+                                <input class="form-check-input" type="checkbox" name="owner_ids[]" value="{{ $owner->id }}" id="split-{{ $owner->id }}" @checked(in_array($owner->id, (array) old('owner_ids', [])))>
                                 <label class="form-check-label" for="split-{{ $owner->id }}">{{ $owner->name }}</label>
                             </div>
                         @endforeach

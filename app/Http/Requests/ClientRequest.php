@@ -7,13 +7,18 @@ use App\Support\Format;
 use App\Support\PhoneNumber;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ClientRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // The controller checks access to the record itself.
+        // Checked before validation, so that a rep cannot tell another rep's client from a missing one.
+        if ($client = $this->route('client')) {
+            Gate::authorize('update', $client);
+        }
+
         return true;
     }
 
@@ -22,7 +27,7 @@ class ClientRequest extends FormRequest
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'required_without:email', 'string', 'max:50', $this->phoneRule()],
+            'phone' => ['bail', 'nullable', 'required_without:email', 'string', 'max:50', $this->phoneRule()],
             'email' => ['nullable', 'required_without:phone', 'string', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:2000'],

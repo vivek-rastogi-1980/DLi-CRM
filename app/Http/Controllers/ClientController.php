@@ -87,8 +87,6 @@ class ClientController extends Controller
 
     public function update(ClientRequest $request, Client $client, ClientReassigner $reassigner): JsonResponse|RedirectResponse
     {
-        Gate::authorize('update', $client);
-
         $changed = $client->fill($request->clientData())->isDirty(['phone', 'email']);
         if ($changed && $warning = $this->duplicateWarning($request, $client)) {
             return $warning;

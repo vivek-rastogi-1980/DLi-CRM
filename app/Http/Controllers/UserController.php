@@ -112,8 +112,6 @@ class UserController extends Controller
     /** @return array<string, mixed> */
     private function validated(Request $request, User $user): array
     {
-        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
-
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user)],

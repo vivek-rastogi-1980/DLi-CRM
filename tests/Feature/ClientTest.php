@@ -268,7 +268,7 @@ class ClientTest extends TestCase
         $this->actingAs($this->admin());
 
         foreach (['/dashboard', '/pipeline', '/follow-ups', '/imports', '/clients', '/clients/create', '/users', '/password'] as $page) {
-            $this->get($page)->assertOk()->assertSee('Add client');
+            $this->get($page)->assertOk()->assertSee('Add<span class="visually-hidden-phone"> client</span>', false);
         }
     }
 }
