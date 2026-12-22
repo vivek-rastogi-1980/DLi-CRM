@@ -4,7 +4,10 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
@@ -26,8 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:10,1');
 
     Route::redirect('/', '/dashboard');
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
+    Route::get('clients/export', [ExportController::class, 'clients'])->middleware('throttle:10,1')->name('clients.export');
     Route::post('clients/reassign', [ClientController::class, 'reassign'])->name('clients.reassign');
     Route::post('clients/{client}/restore', [ClientController::class, 'restore'])->whereNumber('client')->name('clients.restore');
     Route::resource('clients', ClientController::class);
@@ -35,6 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('activities', ActivityController::class)->only(['edit', 'update', 'destroy']);
 
     Route::get('pipeline', [DealController::class, 'board'])->name('deals.board');
+    Route::get('deals/export', [ExportController::class, 'deals'])->middleware('throttle:10,1')->name('deals.export');
+    Route::get('follow-ups', [FollowUpController::class, 'index'])->name('follow-ups');
+    Route::post('deals/{deal}/complete-action', [FollowUpController::class, 'complete'])->name('deals.complete-action');
     Route::get('clients/{client}/deals/create', [DealController::class, 'create'])->name('deals.create');
     Route::post('clients/{client}/deals', [DealController::class, 'store'])->name('deals.store');
     Route::post('deals/{deal}/move', [DealController::class, 'move'])->name('deals.move');

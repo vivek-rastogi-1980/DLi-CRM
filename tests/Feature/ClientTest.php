@@ -267,7 +267,7 @@ class ClientTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        foreach (['/dashboard', '/pipeline', '/imports', '/clients', '/clients/create', '/users', '/password'] as $page) {
+        foreach (['/dashboard', '/pipeline', '/follow-ups', '/imports', '/clients', '/clients/create', '/users', '/password'] as $page) {
             $this->get($page)->assertOk()->assertSee('Add client');
         }
     }

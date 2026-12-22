@@ -22,6 +22,9 @@
                 </dl>
                 @can('update', $deal)
                     <div class="d-flex flex-wrap gap-2 mt-3" data-deal="{{ $deal->id }}" data-stage="{{ $deal->stage->value }}" data-url="{{ route('deals.move', $deal) }}" data-title="{{ $deal->title }}" data-value="{{ $deal->value }}">
+                        @if ($deal->stage->isOpen())
+                            <button type="button" class="btn btn-primary" data-complete="{{ route('deals.complete-action', $deal) }}" data-action="{{ $deal->next_action }}">Complete next action</button>
+                        @endif
                         @include('deals.move-menu')
                         @can('delete', $deal)
                             <form method="post" action="{{ route('deals.destroy', $deal) }}" data-confirm="Delete {{ $deal->title }}? You can restore it from the client's page." data-confirm-action="Delete">
@@ -32,6 +35,7 @@
                         @endcan
                     </div>
                     @include('deals.move-dialog')
+                    @if ($deal->stage->isOpen()) @include('follow-ups.complete-dialog') @endif
                 @else
                     <p class="small text-secondary mt-3 mb-0">You can view this deal, but only the admin can change it.</p>
                 @endcan

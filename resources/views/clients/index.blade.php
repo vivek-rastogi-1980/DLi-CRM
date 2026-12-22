@@ -63,6 +63,7 @@
                     </form>
                 @endif
                 @if ($isAdmin)
+                    <a href="{{ route('clients.export', request()->query()) }}">Export to Excel</a>
                     <a href="{{ route('clients.index', $deleted ? [] : ['deleted' => 1]) }}">{{ $deleted ? 'Back to all clients' : 'Deleted clients' }}</a>
                 @endif
             </div>

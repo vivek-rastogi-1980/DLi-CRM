@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\DealStage;
+use App\Models\Activity;
 use App\Models\Client;
 use App\Models\Deal;
 use App\Models\User;
@@ -47,6 +48,28 @@ class DealService
         }
 
         $deal->save();
+    }
+
+    /**
+     * Logs the finished action as an activity and replaces it with the next one.
+     *
+     * @param  array{type: string, outcome?: ?string, next_action: string, next_action_at: CarbonImmutable}  $data
+     */
+    public function completeAction(Deal $deal, array $data, User $user): void
+    {
+        DB::transaction(function () use ($deal, $data, $user) {
+            $activity = new Activity([
+                'type' => $data['type'],
+                'outcome' => trim("{$deal->next_action}\n".($data['outcome'] ?? '')),
+                'activity_at' => now(),
+            ]);
+            $activity->client_id = $deal->client_id;
+            $activity->deal_id = $deal->id;
+            $activity->user_id = $user->id;
+            $activity->save();
+
+            $deal->update(Arr::only($data, ['next_action', 'next_action_at']));
+        });
     }
 
     /** Brings back a deleted deal. An open deal goes to whoever owns the client now. */

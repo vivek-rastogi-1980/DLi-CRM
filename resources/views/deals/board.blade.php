@@ -27,6 +27,9 @@
         </div>
         <button class="btn btn-outline-secondary">Apply</button>
         @if ($filtered) <a class="btn btn-link px-1" href="{{ route('deals.board') }}">Clear</a> @endif
+        @can('export', App\Models\Deal::class)
+            <a class="ms-lg-auto" href="{{ route('deals.export', request()->query()) }}">Export to Excel</a>
+        @endcan
     </form>
 
     @if ($columns->sum('count') === 0)
