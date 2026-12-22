@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
 use App\Models\User;
@@ -31,6 +32,20 @@ Route::middleware('auth')->group(function () {
     Route::resource('clients', ClientController::class);
     Route::post('clients/{client}/activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::resource('activities', ActivityController::class)->only(['edit', 'update', 'destroy']);
+
+    Route::controller(ImportController::class)->prefix('imports')->name('imports.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+        Route::get('template', 'template')->name('template');
+        Route::get('{import}', 'show')->name('show');
+        Route::get('{import}/columns', 'columns')->name('columns');
+        Route::post('{import}/columns', 'match')->name('match');
+        Route::get('{import}/preview', 'preview')->name('preview');
+        Route::post('{import}/start', 'start')->name('start');
+        Route::post('{import}/batch', 'batch')->name('batch');
+        Route::get('{import}/failed-rows', 'failedRows')->name('failed-rows');
+        Route::post('{import}/undo', 'undo')->name('undo');
+    });
 
     Route::middleware('can:manage,'.User::class)->group(function () {
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
