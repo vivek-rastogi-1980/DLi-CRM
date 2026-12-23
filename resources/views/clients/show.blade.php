@@ -15,7 +15,8 @@
                     <dl class="details">
                         <dt>Status</dt><dd><span class="tag tag-{{ $client->status->value }}">{{ $client->status->value }}</span></dd>
                         @if ($client->company) <dt>Company</dt><dd>{{ $client->company }}</dd> @endif
-                        @if ($client->phone) <dt>Phone</dt><dd>@include('clients.contact-links')</dd> @endif
+                        @if ($client->phone) <dt>Phone</dt><dd>@include('clients.contact-links', ['showChat' => ! $client->whatsapp])</dd> @endif
+                        @if ($client->whatsapp) <dt>WhatsApp</dt><dd><a class="whatsapp" href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" aria-label="Open WhatsApp chat with {{ $client->name }} on {{ $client->whatsapp }}">{{ $client->whatsapp }} <i class="bi bi-whatsapp" aria-hidden="true"></i></a></dd> @endif
                         @if ($client->email) <dt>Email</dt><dd><a href="mailto:{{ $client->email }}">{{ $client->email }}</a></dd> @endif
                         @if ($client->city) <dt>City</dt><dd>{{ $client->city }}</dd> @endif
                         @if ($client->address) <dt>Address</dt><dd class="keep-lines">{{ $client->address }}</dd> @endif

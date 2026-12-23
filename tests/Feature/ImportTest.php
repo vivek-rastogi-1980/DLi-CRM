@@ -103,6 +103,21 @@ class ImportTest extends TestCase
         }
     }
 
+    public function test_a_whatsapp_column_beside_a_phone_column_is_imported(): void
+    {
+        $this->assertSame([1 => 'whatsapp', 2 => 'phone'], app(ColumnMatcher::class)->guess([1 => 'WhatsApp No.', 2 => 'Mobile']));
+        $this->actingAs($this->rep());
+
+        $import = $this->runImport($this->upload([
+            ['Name', 'Phone', 'WhatsApp number'],
+            ['Asha', '9000000001', '9000000011'], ['Ravi', '9000000002', ''], ['Bad', '9000000003', '12'],
+        ]));
+
+        $this->assertCounts($import, created: 2, failed: 1);
+        $this->assertSame('+919000000011', Client::firstWhere('name', 'Asha')->whatsapp_normalized);
+        $this->assertNull(Client::firstWhere('name', 'Ravi')->whatsapp);
+    }
+
     public function test_required_columns_must_be_matched(): void
     {
         $this->actingAs($this->rep());
@@ -468,6 +483,22 @@ class ImportTest extends TestCase
         $this->get("/imports/{$import->id}")
             ->assertSee('Left alone')->assertSee('Edited since the import.')->assertSee('A deal was added since the import.')
             ->assertSee('An activity was added since the import.')->assertDontSee('Untouched');
+    }
+
+    public function test_an_import_from_before_the_whatsapp_field_can_be_undone(): void
+    {
+        $this->actingAs($this->rep());
+        $import = $this->runImport($this->upload([['Name', 'Phone'], ['Same', '9000000001'], ['Changed', '9000000002']]));
+        foreach ($import->rows()->get() as $row) {
+            $applied = $row->applied_data;
+            unset($applied['client']['whatsapp'], $applied['client']['whatsapp_normalized']);
+            $row->update(['applied_data' => $applied]);
+        }
+        Client::firstWhere('name', 'Changed')->update(['whatsapp' => '9000000012']);
+
+        $this->actingAs($this->admin())->post("/imports/{$import->id}/undo");
+
+        $this->assertSame(['Changed'], Client::pluck('name')->all());
     }
 
     public function test_activity_from_before_the_import_does_not_block_undo(): void

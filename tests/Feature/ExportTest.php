@@ -24,19 +24,19 @@ class ExportTest extends TestCase
 
     public function test_clients_are_exported_with_the_filters_and_as_text(): void
     {
-        Client::factory()->create(['name' => '=cmd|\' /C calc\'!A0', 'company' => '@SUM(1)', 'phone' => '+91 98765 43210', 'city' => '-1+1', 'source' => 'Website', 'created_at' => '2026-01-14 20:00:00']);
+        Client::factory()->create(['name' => '=cmd|\' /C calc\'!A0', 'company' => '@SUM(1)', 'phone' => '+91 98765 43210', 'whatsapp' => '+91 91234 56780', 'city' => '-1+1', 'source' => 'Website', 'created_at' => '2026-01-14 20:00:00']);
         Client::factory()->create(['name' => 'Filtered out', 'source' => 'Referral']);
         $this->actingAs($this->admin());
 
         $sheet = $this->sheet($this->get('/clients/export?source=Website')->assertOk());
 
         $this->assertSame(2, $sheet->getHighestDataRow());
-        foreach (['A2' => '=cmd|\' /C calc\'!A0', 'B2' => '@SUM(1)', 'C2' => '+91 98765 43210', 'E2' => '-1+1'] as $cell => $text) {
+        foreach (['A2' => '=cmd|\' /C calc\'!A0', 'B2' => '@SUM(1)', 'C2' => '+91 98765 43210', 'D2' => '+91 91234 56780', 'F2' => '-1+1'] as $cell => $text) {
             $this->assertSame($text, $sheet->getCell($cell)->getValue());
             $this->assertSame(DataType::TYPE_STRING, $sheet->getCell($cell)->getDataType());
         }
         // 1:30 AM on 15 January in India.
-        $this->assertSame('15/01/2026', $sheet->getCell('K2')->getFormattedValue());
+        $this->assertSame('15/01/2026', $sheet->getCell('L2')->getFormattedValue());
     }
 
     public function test_deals_are_exported_with_numbers_and_dates(): void

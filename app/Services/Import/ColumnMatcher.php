@@ -9,6 +9,7 @@ class ColumnMatcher
         'name' => 'Name',
         'company' => 'Company',
         'phone' => 'Phone',
+        'whatsapp' => 'WhatsApp number',
         'email' => 'Email',
         'city' => 'City',
         'address' => 'Address',
@@ -22,7 +23,8 @@ class ColumnMatcher
     private const HEADINGS = [
         'name' => ['name', 'full name', 'client', 'client name', 'customer', 'customer name', 'contact', 'contact name', 'contact person', 'person name', 'lead name', 'party name', 'नाम'],
         'company' => ['company', 'company name', 'business', 'business name', 'firm', 'firm name', 'organisation', 'organization', 'organisation name', 'organization name', 'account name', 'कंपनी'],
-        'phone' => ['phone', 'phone no', 'phone number', 'mobile', 'mobile no', 'mobile number', 'mob', 'mob no', 'contact no', 'contact number', 'cell', 'cell no', 'cell number', 'telephone', 'tel', 'tel no', 'whatsapp', 'whatsapp no', 'whatsapp number', 'ph', 'ph no', 'फोन', 'मोबाइल', 'मोबाइल नंबर'],
+        'phone' => ['phone', 'phone no', 'phone number', 'mobile', 'mobile no', 'mobile number', 'mob', 'mob no', 'contact no', 'contact number', 'cell', 'cell no', 'cell number', 'telephone', 'tel', 'tel no', 'ph', 'ph no', 'फोन', 'मोबाइल', 'मोबाइल नंबर'],
+        'whatsapp' => ['whatsapp', 'whatsapp no', 'whatsapp number', 'whatsapp mobile', 'whats app', 'whats app no', 'whats app number', 'व्हाट्सएप', 'व्हाट्सएप नंबर'],
         'email' => ['email', 'e mail', 'email id', 'e mail id', 'email address', 'e mail address', 'mail', 'mail id', 'ईमेल'],
         'city' => ['city', 'town', 'location', 'city name', 'शहर'],
         'address' => ['address', 'full address', 'street address', 'postal address', 'पता'],
@@ -48,6 +50,12 @@ class ColumnMatcher
                     break;
                 }
             }
+        }
+
+        // Without a phone column, the WhatsApp number is the client's phone number.
+        $whatsapp = array_search('whatsapp', $guesses, true);
+        if ($whatsapp !== false && ! in_array('phone', $guesses, true)) {
+            $guesses[$whatsapp] = 'phone';
         }
 
         return $guesses;

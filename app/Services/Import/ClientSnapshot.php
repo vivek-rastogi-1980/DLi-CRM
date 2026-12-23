@@ -8,8 +8,8 @@ use App\Models\Client;
 class ClientSnapshot
 {
     private const FIELDS = [
-        'name', 'company', 'phone', 'phone_normalized', 'email', 'city', 'address',
-        'source', 'status', 'notes', 'owner_id',
+        'name', 'company', 'phone', 'phone_normalized', 'whatsapp', 'whatsapp_normalized',
+        'email', 'city', 'address', 'source', 'status', 'notes', 'owner_id',
     ];
 
     /** @return array<string, string|null> */
@@ -22,6 +22,18 @@ class ClientSnapshot
                 return [$field => $value === null ? null : (string) $value];
             })
             ->all();
+    }
+
+    /**
+     * True when the client still has these values. A field that did not exist yet when the
+     * snapshot was stored counts as empty.
+     *
+     * @param  array<string, string|null>  $snapshot
+     */
+    public static function matches(Client $client, array $snapshot): bool
+    {
+        // JSON columns do not keep the order of the keys, so compare without it.
+        return self::of($client) == $snapshot + array_fill_keys(self::FIELDS, null);
     }
 
     /** @param array<string, string|null> $snapshot */
