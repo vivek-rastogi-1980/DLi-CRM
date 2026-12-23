@@ -1,0 +1,9 @@
+# Safety net. The web root must be the "public" folder, which has its own rules.
+# If it points here by mistake, this blocks every request, so .env cannot be read.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
