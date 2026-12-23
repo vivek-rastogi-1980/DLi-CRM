@@ -263,6 +263,30 @@ class ClientTest extends TestCase
             ->assertSee('href="https://wa.me/919876543210"', false);
     }
 
+    public function test_a_client_can_have_a_separate_whatsapp_number(): void
+    {
+        $rep = $this->rep();
+        $this->actingAs($rep);
+
+        $this->get('/clients/create')->assertSee('WhatsApp number');
+        $this->postJson('/clients', ['name' => 'A', 'phone' => '9876543210', 'whatsapp' => '123'])->assertJsonValidationErrors('whatsapp');
+        $this->postJson('/clients', ['name' => 'A', 'whatsapp' => '9123456780'])->assertJsonValidationErrors(['phone', 'email']);
+        $this->postJson('/clients', ['name' => 'Asha', 'phone' => '9876543210', 'whatsapp' => '091234 56780'])->assertOk();
+
+        $client = Client::sole();
+        $this->assertSame('091234 56780', $client->whatsapp);
+        foreach (["/clients/{$client->id}", '/clients', '/clients?q='.urlencode('+91 91234 56780')] as $page) {
+            $this->get($page)->assertSee('href="tel:+919876543210"', false)
+                ->assertSee('href="https://wa.me/919123456780"', false)
+                ->assertDontSee('wa.me/919876543210', false);
+        }
+
+        // Clearing it goes back to the phone number.
+        $this->putJson("/clients/{$client->id}", ['name' => 'Asha', 'phone' => '9876543210', 'whatsapp' => ''])->assertOk();
+        $this->assertNull($client->fresh()->whatsapp_normalized);
+        $this->get("/clients/{$client->id}")->assertSee('href="https://wa.me/919876543210"', false);
+    }
+
     public function test_every_page_has_the_add_client_button(): void
     {
         $this->actingAs($this->admin());

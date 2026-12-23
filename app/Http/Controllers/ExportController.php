@@ -22,11 +22,11 @@ class ExportController extends Controller
         Gate::authorize('export', Client::class);
 
         $columns = [
-            'Name' => 'text', 'Company' => 'text', 'Phone' => 'text', 'Email' => 'text', 'City' => 'text',
+            'Name' => 'text', 'Company' => 'text', 'Phone' => 'text', 'WhatsApp number' => 'text', 'Email' => 'text', 'City' => 'text',
             'Address' => 'text', 'Source' => 'text', 'Status' => 'text', 'Owner' => 'text', 'Notes' => 'text', 'Date added' => 'date',
         ];
         $rows = $filter->query($request, $request->user())->with('owner')->lazy(500)->map(fn (Client $client) => [
-            $client->name, $client->company, $client->phone, $client->email, $client->city,
+            $client->name, $client->company, $client->phone, $client->whatsapp, $client->email, $client->city,
             $client->address, $client->source, $client->status->value, $client->owner->name, $client->notes,
             Format::local($client->created_at)->startOfDay(),
         ]);

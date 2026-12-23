@@ -11,7 +11,7 @@ use App\Support\PhoneNumber;
 class RowMapper
 {
     private const MAX_LENGTHS = [
-        'name' => 255, 'company' => 255, 'phone' => 50, 'email' => 255, 'city' => 100,
+        'name' => 255, 'company' => 255, 'phone' => 50, 'whatsapp' => 50, 'email' => 255, 'city' => 100,
         'address' => 2000, 'source' => 100, 'notes' => 10000,
     ];
 
@@ -58,10 +58,12 @@ class RowMapper
         if (! isset($data['phone']) && ! isset($data['email'])) {
             $errors[] = 'Phone and email are both missing.';
         }
-        if (isset($data['phone']) && PhoneNumber::normalize($data['phone']) === null) {
-            $errors[] = PhoneNumber::lostDigits($data['phone'])
-                ? "Excel shortened the phone number to {$data['phone']}, so some digits are lost."
-                : "\"{$this->short($data['phone'])}\" is not a full phone number.";
+        foreach (['phone' => 'phone', 'whatsapp' => 'WhatsApp'] as $field => $label) {
+            if (isset($data[$field]) && PhoneNumber::normalize($data[$field]) === null) {
+                $errors[] = PhoneNumber::lostDigits($data[$field])
+                    ? "Excel shortened the {$label} number to {$data[$field]}, so some digits are lost."
+                    : "\"{$this->short($data[$field])}\" is not a full {$label} number.";
+            }
         }
         if (isset($data['email']) && ! filter_var($data['email'], FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE)) {
             $errors[] = "\"{$this->short($data['email'])}\" is not a valid email.";

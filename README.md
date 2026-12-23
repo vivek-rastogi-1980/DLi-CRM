@@ -194,7 +194,8 @@ These defaults were chosen while building. They are easy to change unless noted.
 **Clients and duplicates**
 
 - A client needs a name, and a phone number or an email.
-- Duplicates are found by phone number, ignoring spaces and +91 or 0, and by email. Deleted clients are not compared.
+- The WhatsApp number is optional. When it is empty, WhatsApp chats open with the phone number.
+- Duplicates are found by phone number, ignoring spaces and +91 or 0, and by email. WhatsApp numbers and deleted clients are not compared.
 - The admin can save a duplicate after the warning. A rep can do so only if the matching client is their own.
 - Deleting a client also deletes its deals. Restoring it brings back the deals that were deleted with it.
 

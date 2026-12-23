@@ -28,6 +28,7 @@ class ClientRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
             'phone' => ['bail', 'nullable', 'required_without:email', 'string', 'max:50', $this->phoneRule()],
+            'whatsapp' => ['bail', 'nullable', 'string', 'max:50', $this->phoneRule()],
             'email' => ['nullable', 'required_without:phone', 'string', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:2000'],
@@ -64,6 +65,7 @@ class ClientRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'whatsapp' => 'WhatsApp number',
             'owner_id' => 'owner',
             'deal_title' => 'deal title',
             'deal_value' => 'deal value',
@@ -77,7 +79,7 @@ class ClientRequest extends FormRequest
     public function clientData(): array
     {
         return collect($this->validated())
-            ->only(['name', 'company', 'phone', 'email', 'city', 'address', 'source', 'status', 'notes'])
+            ->only(['name', 'company', 'phone', 'whatsapp', 'email', 'city', 'address', 'source', 'status', 'notes'])
             ->all();
     }
 

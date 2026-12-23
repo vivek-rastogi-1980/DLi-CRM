@@ -29,6 +29,9 @@
         <x-field name="phone" :id="$prefix.'phone'" label="Phone" type="tel" :value="$client?->phone" :fresh="$fresh" maxlength="50" autocomplete="off" hint="Phone or email is needed." />
     </div>
     <div class="col-sm-6">
+        <x-field name="whatsapp" :id="$prefix.'whatsapp'" label="WhatsApp number" type="tel" :value="$client?->whatsapp" :fresh="$fresh" maxlength="50" autocomplete="off" hint="Leave empty if it is the same as the phone." />
+    </div>
+    <div class="col-sm-6">
         <x-field name="email" :id="$prefix.'email'" label="Email" type="email" :value="$client?->email" :fresh="$fresh" maxlength="255" autocomplete="off" />
     </div>
     <div class="col-sm-6">

@@ -76,8 +76,7 @@ class ImportUndoer
 
         return match (true) {
             $client->trashed() => 'Deleted since the import.',
-            // JSON columns do not keep the order of the keys, so compare without it.
-            ClientSnapshot::of($client) != $applied['client'] => 'Edited since the import.',
+            ! ClientSnapshot::matches($client, $applied['client']) => 'Edited since the import.',
             $lastDealId > $applied['last_deal_id'] => 'A deal was added since the import.',
             $lastActivityId > $applied['last_activity_id'] => 'An activity was added since the import.',
             default => null,

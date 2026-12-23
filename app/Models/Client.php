@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'company', 'phone', 'email', 'city', 'address', 'source', 'status', 'notes'])]
+#[Fillable(['name', 'company', 'phone', 'whatsapp', 'email', 'city', 'address', 'source', 'status', 'notes'])]
 class Client extends Model
 {
     /** @use HasFactory<ClientFactory> */
@@ -30,6 +30,7 @@ class Client extends Model
     {
         static::saving(function (self $client) {
             $client->phone_normalized = PhoneNumber::normalize($client->phone);
+            $client->whatsapp_normalized = PhoneNumber::normalize($client->whatsapp);
             $client->email = self::normalizeEmail($client->email);
         });
     }
@@ -67,8 +68,11 @@ class Client extends Model
         return $this->hasMany(Activity::class);
     }
 
+    /** Opens a chat with the WhatsApp number, or with the phone number when there is no separate one. */
     public function whatsappUrl(): ?string
     {
-        return $this->phone_normalized ? 'https://wa.me/'.ltrim($this->phone_normalized, '+') : null;
+        $number = $this->whatsapp_normalized ?? $this->phone_normalized;
+
+        return $number ? 'https://wa.me/'.ltrim($number, '+') : null;
     }
 }

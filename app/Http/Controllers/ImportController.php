@@ -43,8 +43,8 @@ class ImportController extends Controller
         $fields = collect(ColumnMatcher::FIELDS)->except('owner_email');
 
         return $writer->download('client-import-template.xlsx', $fields->mapWithKeys(fn ($label) => [$label => 'text'])->all(), [
-            ['Asha Verma', 'Verma Textiles', '98765 43210', 'asha@example.com', 'Surat', '12 Ring Road', 'Referral', 'Lead', '15/01/2026', 'Prefers a call after 4 PM'],
-            ['Rahul Nair', 'Nair Foods', '+91 91234 56780', '', 'Kochi', '', 'Exhibition', 'Active', '20/01/2026', ''],
+            ['Asha Verma', 'Verma Textiles', '98765 43210', '91234 56780', 'asha@example.com', 'Surat', '12 Ring Road', 'Referral', 'Lead', '15/01/2026', 'Prefers a call after 4 PM'],
+            ['Rahul Nair', 'Nair Foods', '+91 91234 56781', '', '', 'Kochi', '', 'Exhibition', 'Active', '20/01/2026', ''],
         ]);
     }
 

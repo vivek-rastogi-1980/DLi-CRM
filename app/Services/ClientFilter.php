@@ -60,10 +60,12 @@ class ClientFilter
             $query->where('name', 'like', $like)
                 ->orWhere('company', 'like', $like)
                 ->orWhere('email', 'like', $like)
-                ->orWhere('phone', 'like', $like);
+                ->orWhere('phone', 'like', $like)
+                ->orWhere('whatsapp', 'like', $like);
 
             if ($looksLikePhone) {
-                $query->orWhere('phone_normalized', 'like', '%'.ltrim($digits, '0').'%');
+                $number = '%'.ltrim($digits, '0').'%';
+                $query->orWhere('phone_normalized', 'like', $number)->orWhere('whatsapp_normalized', 'like', $number);
             }
         });
     }
